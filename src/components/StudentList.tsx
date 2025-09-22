@@ -6,18 +6,24 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-} from '@mui/material';
+  Paper,
+} from "@mui/material";
+import React from "react";
+import { useSelector, useDispatch } from "react-redux";
+import type { Student } from "../utils/types";
 
-import React from 'react';
-import type { Student } from '../utils/types';
+const StudentList: React.FC = () => {
+  const students = useSelector((state: Student[]) => state);
+  const dispatch = useDispatch();
 
-interface StudentListProps {
-  students: Student[];
-}
+  const handleDelete = (id: string) => {
+    if (confirm("Bạn có chắc chắn muốn xóa không?")) {
+      dispatch({ type: "REMOVE_STUDENT", payload: id });
+    }
+  };
 
-const StudentList: React.FC<StudentListProps> = ({ students }) => {
   return (
-    <TableContainer>
+    <TableContainer component={Paper}>
       <Table>
         <TableHead>
           <TableRow>
@@ -38,7 +44,7 @@ const StudentList: React.FC<StudentListProps> = ({ students }) => {
               <TableCell>{s.age}</TableCell>
               <TableCell>{s.gender}</TableCell>
               <TableCell>
-                <div className="flex gap-2">
+                <div style={{ display: "flex", gap: "8px" }}>
                   <Button variant="contained" color="error">
                     Xem
                   </Button>
@@ -48,7 +54,7 @@ const StudentList: React.FC<StudentListProps> = ({ students }) => {
                   <Button
                     variant="contained"
                     color="success"
-                    onClick={() => confirm('Bạn có chắc chắn muốn xóa không')}
+                    onClick={() => handleDelete(s.id)}
                   >
                     Xóa
                   </Button>

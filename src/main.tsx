@@ -1,6 +1,10 @@
-import './index.css';
+import ReactDOM from "react-dom/client";
+import App from "./App";
+import { Provider } from "react-redux";
+import store from "./store/store";
 
-import App from './App.tsx';
-import { createRoot } from 'react-dom/client';
-
-createRoot(document.getElementById('root')!).render(<App />);
+ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+  <Provider store={store}>
+    <App />
+  </Provider>
+);

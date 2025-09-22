@@ -5,36 +5,54 @@ import {
   TextField,
   type SelectChangeEvent,
 } from '@mui/material';
-
 import React from 'react';
 import type { Student } from '../utils/types';
 
 interface StudentFormProps {
   onSubmit: (student: Student) => void;
+  students: Student[]; 
 }
 
 type InputChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
 type FormChangeEvent = InputChangeEvent | SelectChangeEvent;
 
-const StudentForm: React.FC<StudentFormProps> = ({ onSubmit }) => {
+const StudentForm: React.FC<StudentFormProps> = ({ onSubmit, students }) => {
   const [form, setForm] = React.useState<Student>({
-    id: 'SV001',
-    name: 'Nguyễn Văn A',
-    age: 20,
+    id: '',
+    name: '',
+    age: 0,
     gender: 'Nam',
-    birthday: '2025-11-11',
-    hometown: 'Hà Nội',
-    address: 'Hà Nội',
+    birthday: '',
+    hometown: '',
+    address: '',
   });
+
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
   const handleChange = (e: FormChangeEvent) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
   };
 
+  const validate = (): string | null => {
+    if (!form.id.trim()) return 'Mã sinh viên không được để trống';
+    if (students.some((s) => s.id === form.id)) return 'Mã sinh viên đã tồn tại';
+    if (!form.name.trim()) return 'Tên sinh viên không được để trống';
+    if (students.some((s) => s.name === form.name)) return 'Tên sinh viên đã tồn tại';
+    if (!form.age || form.age <= 0) return 'Tuổi phải lớn hơn 0';
+    if (!form.birthday) return 'Ngày sinh không được để trống';
+    if (new Date(form.birthday) > new Date()) return 'Ngày sinh không hợp lệ (tương lai)';
+    return null;
+  };
+
   const handleSubmit = () => {
-    if (!form.id || !form.name) return;
+    const error = validate();
+    if (error) {
+      alert(error);
+      return;
+    }
     onSubmit(form);
+
     setForm({
       id: '',
       name: '',
@@ -44,6 +62,8 @@ const StudentForm: React.FC<StudentFormProps> = ({ onSubmit }) => {
       hometown: '',
       address: '',
     });
+
+    inputRef.current?.focus();
   };
 
   return (
@@ -56,6 +76,7 @@ const StudentForm: React.FC<StudentFormProps> = ({ onSubmit }) => {
           value={form.id}
           onChange={handleChange}
           fullWidth
+          inputRef={inputRef}
         />
         <TextField
           label="Tên sinh viên"
